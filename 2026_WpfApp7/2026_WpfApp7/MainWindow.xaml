@@ -1,0 +1,297 @@
+﻿<Window x:Class="_2026_WpfApp7.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+        mc:Ignorable="d"
+        Title="臺北市開放資料即時分析平台"
+        Height="860" Width="1380"
+        MinHeight="640" MinWidth="1100"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="#F4F6F9"
+        FontFamily="Microsoft JhengHei UI"
+        FontSize="13"
+        TextOptions.TextFormattingMode="Display">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===================== 頂部：資料集網址與篩選 ===================== -->
+        <Border Grid.Row="0" Background="White" BorderBrush="#DDE3EA" BorderThickness="0,0,0,1" Padding="16,12,16,10">
+            <StackPanel>
+
+                <!-- 第一列：資料集 + 網址 + 按鈕 -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="270"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="資料集" VerticalAlignment="Center" FontWeight="Bold"
+                               Foreground="#37474F" Margin="0,0,8,0"/>
+                    <ComboBox Grid.Column="1" x:Name="DatasetCombo" Height="34" VerticalContentAlignment="Center"
+                              Margin="0,0,16,0"/>
+                    <TextBlock Grid.Column="2" Text="資料網址" VerticalAlignment="Center" FontWeight="Bold"
+                               Foreground="#37474F" Margin="0,0,8,0"/>
+                    <TextBox Grid.Column="3" x:Name="UrlTextBox" Height="34" VerticalContentAlignment="Center"
+                             Padding="8,0" FontSize="12.5" BorderBrush="#CFD8DC" Margin="0,0,12,0"/>
+                    <Button Grid.Column="4" x:Name="GetButton" Content="取得資料" Width="104" Height="34"
+                            Margin="0,0,8,0" FontWeight="Bold" Foreground="White" Background="#1976D2"
+                            BorderThickness="0" Cursor="Hand" Click="GetButton_Click"/>
+                    <Button Grid.Column="5" x:Name="LoadAllButton" Content="更新全部資料集" Width="126" Height="34"
+                            FontWeight="Bold" Foreground="#1565C0" Background="#E3F2FD"
+                            BorderBrush="#90CAF9" Cursor="Hand" Click="LoadAllButton_Click"/>
+                </Grid>
+
+                <!-- 第二列：統計期 / 筆數 / 圖表類型 -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="110"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="統計期／年度" VerticalAlignment="Center" FontWeight="Bold"
+                               Foreground="#37474F" Margin="0,0,8,0"/>
+                    <ComboBox Grid.Column="1" x:Name="PeriodCombo" Height="32" VerticalContentAlignment="Center"
+                              Margin="0,0,20,0" SelectionChanged="PeriodCombo_SelectionChanged"/>
+
+                    <TextBlock Grid.Column="2" Text="顯示筆數" VerticalAlignment="Center" FontWeight="Bold"
+                               Foreground="#37474F" Margin="0,0,8,0"/>
+                    <ComboBox Grid.Column="3" x:Name="TopNCombo" Height="32" VerticalContentAlignment="Center"
+                              Margin="0,0,20,0" SelectionChanged="TopNCombo_SelectionChanged"/>
+
+                    <TextBlock Grid.Column="4" Text="圖表類型" VerticalAlignment="Center" FontWeight="Bold"
+                               Foreground="#37474F" Margin="0,0,10,0"/>
+
+                    <WrapPanel Grid.Column="5" x:Name="ChartTypePanel" VerticalAlignment="Center">
+                        <RadioButton x:Name="RadioColumn" Content="直條圖" Tag="Column" GroupName="ChartType"
+                                     IsChecked="True" Margin="0,0,16,0" Checked="ChartType_Checked"/>
+                        <RadioButton x:Name="RadioLine" Content="折線圖" Tag="Line" GroupName="ChartType"
+                                     Margin="0,0,16,0" Checked="ChartType_Checked"/>
+                        <RadioButton x:Name="RadioStacked" Content="堆疊直條" Tag="StackedColumn" GroupName="ChartType"
+                                     Margin="0,0,16,0" Checked="ChartType_Checked"/>
+                        <RadioButton x:Name="RadioScatter" Content="散佈圖" Tag="Scatter" GroupName="ChartType"
+                                     Margin="0,0,16,0" Checked="ChartType_Checked"/>
+                        <RadioButton x:Name="RadioPie" Content="圓餅圖" Tag="Pie" GroupName="ChartType"
+                                     Checked="ChartType_Checked"/>
+                    </WrapPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ===================== 中間：三個頁籤 ===================== -->
+        <TabControl Grid.Row="1" Margin="12,10,12,0" Background="Transparent" BorderThickness="0">
+
+            <!-- 頁籤一：圖表分析 -->
+            <TabItem Header="圖表分析" FontSize="14" FontWeight="Bold">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="380" MinWidth="240"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 原始資料 -->
+                    <Border Grid.Column="0" Background="White" BorderBrush="#DDE3EA" BorderThickness="1" CornerRadius="6">
+                        <DockPanel Margin="12,10,12,12">
+                            <TextBlock DockPanel.Dock="Top" Text="原始資料內容（即時下載 / 離線備援 / 存檔）"
+                                       FontWeight="Bold" Foreground="#455A64" Margin="0,0,0,6"/>
+                            <TextBlock DockPanel.Dock="Bottom" x:Name="RawInfoText" Text="尚未載入資料"
+                                       Foreground="#78909C" FontSize="11.5" Margin="0,6,0,0"/>
+                            <TextBox x:Name="RawTextBox" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+                                     TextWrapping="NoWrap" Background="#FAFBFD" BorderBrush="#E1E7EF"
+                                     Padding="8" VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"/>
+                        </DockPanel>
+                    </Border>
+
+                    <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch"
+                                  Background="Transparent" ResizeBehavior="PreviousAndNext"/>
+
+                    <!-- 圖表區 -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="White" BorderBrush="#DDE3EA" BorderThickness="1" CornerRadius="6">
+                            <Grid>
+                                <lvc:CartesianChart x:Name="MainChart" Margin="10" LegendPosition="Top"
+                                                    TooltipPosition="Top" ZoomMode="None"/>
+                                <lvc:PieChart x:Name="PieChartControl" Margin="10" LegendPosition="Right"
+                                              Visibility="Collapsed"/>
+                                <TextBlock x:Name="EmptyHint" Text="請先按「取得資料」載入資料"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="#B0BEC5" FontSize="16"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Row="1" Background="White" BorderBrush="#DDE3EA" BorderThickness="1"
+                                CornerRadius="6" Margin="0,8,0,0" Padding="12,8">
+                            <StackPanel>
+                                <TextBlock Text="統計摘要（依目前篩選與勾選欄位計算）" FontWeight="Bold"
+                                           Foreground="#455A64" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="SummaryText" Text="—" Foreground="#546E7A"
+                                           FontSize="12.5" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <GroupBox Grid.Row="2" Header="選擇要呈現的欄位（勾選後即時重繪）"
+                                  FontWeight="Bold" Foreground="#1565C0" BorderBrush="#BBDEFB"
+                                  Background="White" Margin="0,8,0,0" Padding="8,4,8,8">
+                            <WrapPanel x:Name="FieldPanel" Orientation="Horizontal"/>
+                        </GroupBox>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- 頁籤二：資料表 -->
+            <TabItem Header="資料表" FontSize="14" FontWeight="Bold">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock x:Name="TableInfoText" Text="尚未載入資料" FontWeight="Bold"
+                                   Foreground="#455A64" VerticalAlignment="Center"/>
+                        <Button Content="複製為 CSV 文字" Height="30" Padding="12,0" Margin="16,0,0,0"
+                                Background="#ECEFF1" BorderBrush="#CFD8DC" Cursor="Hand"
+                                Click="CopyCsv_Click"/>
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Background="White" BorderBrush="#DDE3EA" BorderThickness="1" CornerRadius="6">
+                        <DataGrid x:Name="DataGrid1" AutoGenerateColumns="True" IsReadOnly="True"
+                                  CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column"
+                                  GridLinesVisibility="All" HorizontalGridLinesBrush="#E8EDF3"
+                                  VerticalGridLinesBrush="#E8EDF3" AlternatingRowBackground="#F7F9FC"
+                                  RowBackground="White" BorderThickness="0" FontSize="13"
+                                  Margin="1" RowHeight="28" ColumnHeaderHeight="34"
+                                  ColumnWidth="Auto" MinColumnWidth="110"
+                                  EnableRowVirtualization="True"/>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- 頁籤三：存檔管理 -->
+            <TabItem Header="存檔管理" FontSize="14" FontWeight="Bold">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="380"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 左：存檔設定 -->
+                    <Border Grid.Column="0" Background="White" BorderBrush="#DDE3EA" BorderThickness="1"
+                            CornerRadius="6" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="匯出設定" FontSize="15" FontWeight="Bold" Foreground="#1565C0"
+                                       Margin="0,0,0,12"/>
+
+                            <TextBlock Text="檔名（可留空，系統自動以時間命名）" Foreground="#546E7A"
+                                       FontSize="12" Margin="0,0,0,4"/>
+                            <TextBox x:Name="SaveNameBox" Height="32" VerticalContentAlignment="Center"
+                                     Padding="8,0" BorderBrush="#CFD8DC" Margin="0,0,0,12"/>
+
+                            <TextBlock Text="存檔格式" Foreground="#546E7A" FontSize="12" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="FormatCombo" Height="32" SelectedIndex="0" Margin="0,0,0,12">
+                                <ComboBoxItem Content="CSV"/>
+                                <ComboBoxItem Content="JSON"/>
+                            </ComboBox>
+
+                            <Border Background="#F1F8FE" BorderBrush="#BBDEFB" BorderThickness="1"
+                                    CornerRadius="4" Padding="10" Margin="0,0,0,12">
+                                <TextBlock x:Name="SaveScopeText" Text="存檔範圍：—" TextWrapping="Wrap"
+                                           FontSize="12.5" Foreground="#37474F"/>
+                            </Border>
+
+                            <CheckBox x:Name="AutoOpenCheck" Content="存檔後自動開啟資料夾"
+                                      IsChecked="True" Margin="0,0,0,14"/>
+
+                            <Button x:Name="ExportButton" Content="匯出目前檢視" Height="42" FontSize="15"
+                                    FontWeight="Bold" Foreground="White" Background="#1976D2"
+                                    BorderThickness="0" Cursor="Hand" Click="ExportButton_Click"/>
+
+                            <Button Content="開啟存檔資料夾" Height="34" Margin="0,10,0,0"
+                                    Background="#ECEFF1" BorderBrush="#CFD8DC" Cursor="Hand"
+                                    Click="OpenFolder_Click"/>
+
+                            <TextBlock Text="提示：只會匯出「目前篩選後」的資料列，以及「已勾選的欄位」，因此檔案的內容就是畫面上看到的資料。"
+                                       TextWrapping="Wrap" Foreground="#78909C" FontSize="11.5" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 右：存檔紀錄 -->
+                    <Border Grid.Column="2" Background="White" BorderBrush="#DDE3EA" BorderThickness="1"
+                            CornerRadius="6" Padding="16">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="存檔紀錄" FontSize="15" FontWeight="Bold"
+                                       Foreground="#1565C0" Margin="0,0,0,12"/>
+
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                                <Button Content="重新整理" Height="32" Padding="14,0" Background="#ECEFF1"
+                                        BorderBrush="#CFD8DC" Cursor="Hand" Click="RefreshArchive_Click"/>
+                                <Button Content="載入選取的存檔" Height="32" Padding="14,0" Margin="8,0,0,0"
+                                        Background="#E3F2FD" BorderBrush="#90CAF9" Cursor="Hand"
+                                        Click="LoadArchive_Click"/>
+                                <Button Content="開啟檔案" Height="32" Padding="14,0" Margin="8,0,0,0"
+                                        Background="#ECEFF1" BorderBrush="#CFD8DC" Cursor="Hand"
+                                        Click="OpenArchiveFile_Click"/>
+                                <Button Content="刪除" Height="32" Padding="14,0" Margin="8,0,0,0"
+                                        Background="#FFEBEE" BorderBrush="#EF9A9A" Cursor="Hand"
+                                        Click="DeleteArchive_Click"/>
+                            </StackPanel>
+
+                            <TextBlock DockPanel.Dock="Bottom" Text="※ 存檔位置：執行檔資料夾下的「存檔資料」資料夾。"
+                                       Foreground="#78909C" FontSize="11.5" Margin="0,8,0,0"/>
+
+                            <ListBox x:Name="ArchiveList" BorderBrush="#E1E7EF" Background="#FAFBFD"
+                                     FontFamily="Consolas" FontSize="12.5" Padding="4"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- ===================== 底部狀態列 ===================== -->
+        <Border Grid.Row="2" Background="White" BorderBrush="#DDE3EA" BorderThickness="0,1,0,0" Padding="16,6">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" x:Name="StatusCount" Text="" Foreground="#78909C"
+                           FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock x:Name="StatusText" Text="準備就緒：請選擇資料集後按「取得資料」。"
+                           Foreground="#37474F" FontSize="12.5" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- ===================== 讀取中遮罩 ===================== -->
+        <Grid x:Name="BusyOverlay" Grid.Row="0" Grid.RowSpan="3" Background="#66000000"
+              Visibility="Collapsed">
+            <Border Width="320" Height="128" Background="White" CornerRadius="10"
+                    BorderBrush="#1976D2" BorderThickness="2" Padding="24">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="BusyText" Text="資料讀取中…" FontSize="15" FontWeight="Bold"
+                               HorizontalAlignment="Center" Margin="0,0,0,14" Foreground="#1565C0"/>
+                    <ProgressBar IsIndeterminate="True" Height="10" Foreground="#1976D2"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
